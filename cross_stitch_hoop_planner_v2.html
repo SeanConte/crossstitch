@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cross-Stitch Hoop Planner</title>
+  <style>
+    :root {
+      --bg: #f5f2ec;
+      --card: #fffdf9;
+      --soft: #efebe3;
+      --text: #25221e;
+      --muted: #716a61;
+      --line: #d9d1c5;
+      --accent: #765fa6;
+      --accent-soft: #eee8f7;
+      --wood: #b88752;
+      --good: #46765c;
+      --warn: #9a6728;
+      --shadow: 0 18px 50px rgba(57, 48, 39, .10);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 0 0, rgba(118,95,166,.15), transparent 31rem),
+        linear-gradient(180deg, #faf8f3, var(--bg));
+    }
+
+    button, input, select { font: inherit; }
+
+    .shell {
+      width: min(1120px, calc(100% - 24px));
+      margin: 0 auto;
+      padding: 26px 0 42px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 22px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--accent);
+      font-size: .75rem;
+      font-weight: 850;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.2rem, 6vw, 4.35rem);
+      line-height: .94;
+      letter-spacing: -.04em;
+    }
+
+    .subtitle {
+      max-width: 680px;
+      margin: 13px 0 0;
+      color: var(--muted);
+      font-size: .98rem;
+      line-height: 1.55;
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex: 0 0 auto;
+      gap: 3px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.75);
+    }
+
+    .segmented button {
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 14px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      color: white;
+      background: var(--text);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(300px, .78fr) minmax(0, 1.45fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid rgba(217,209,197,.95);
+      border-radius: var(--radius);
+      background: rgba(255,253,249,.94);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .panel-head {
+      padding: 20px 21px 0;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1.03rem;
+    }
+
+    .panel-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: .87rem;
+      line-height: 1.45;
+    }
+
+    .panel-body { padding: 18px 21px 21px; }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      margin-bottom: 17px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--soft);
+    }
+
+    .mode-tabs button {
+      border: 0;
+      border-radius: 11px;
+      padding: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mode-tabs button.active {
+      color: var(--text);
+      background: var(--card);
+      box-shadow: 0 5px 15px rgba(51,44,37,.08);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 13px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 800;
+    }
+
+    .control {
+      display: flex;
+      min-height: 46px;
+      align-items: center;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: white;
+    }
+
+    .control:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(118,95,166,.11);
+    }
+
+    .control input,
+    .control select {
+      width: 100%;
+      min-width: 0;
+      padding: 12px 13px;
+      border: 0;
+      outline: 0;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .suffix {
+      padding-right: 12px;
+      color: var(--muted);
+      font-size: .84rem;
+      white-space: nowrap;
+    }
+
+    .hidden { display: none !important; }
+
+    .rule {
+      margin: 17px 0;
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .margin-note {
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: .79rem;
+      line-height: 1.45;
+    }
+
+    .result-summary {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-box {
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--soft);
+    }
+
+    .summary-box.primary {
+      border-color: rgba(118,95,166,.28);
+      background: var(--accent-soft);
+    }
+
+    .summary-label {
+      color: var(--muted);
+      font-size: .71rem;
+      font-weight: 850;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .summary-value {
+      margin-top: 5px;
+      font-size: clamp(1.25rem, 4vw, 1.75rem);
+      font-weight: 900;
+      letter-spacing: -.03em;
+    }
+
+    .summary-sub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: .8rem;
+      line-height: 1.4;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 11px;
+    }
+
+    .option {
+      position: relative;
+      min-width: 0;
+      padding: 13px 12px 14px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: white;
+    }
+
+    .option.best {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(118,95,166,.10);
+    }
+
+    .option-tag {
+      display: inline-flex;
+      min-height: 24px;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      color: var(--muted);
+      background: var(--soft);
+      font-size: .69rem;
+      font-weight: 850;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .option.best .option-tag {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mini-stage {
+      display: grid;
+      min-height: 175px;
+      place-items: center;
+      margin: 5px -5px 2px;
+    }
+
+    .mini-canvas {
+      position: relative;
+      width: min(100%, 170px);
+      aspect-ratio: 1;
+    }
+
+    .mini-hoop {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 91%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border: 7px solid var(--wood);
+      border-radius: 50%;
+      background: rgba(247,242,231,.65);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.7), 0 8px 18px rgba(79,54,27,.11);
+    }
+
+    .mini-hoop::before {
+      content: "";
+      position: absolute;
+      top: -8%;
+      left: 43%;
+      width: 14%;
+      height: 8%;
+      border: 3px solid #8e6036;
+      border-bottom: 0;
+      border-radius: 5px 5px 0 0;
+      background: #d4ab74;
+    }
+
+    .mini-design {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border: 2px dashed var(--accent);
+      background:
+        linear-gradient(45deg, rgba(118,95,166,.20) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(118,95,166,.20) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(118,95,166,.20) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(118,95,166,.20) 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+      box-shadow: 0 6px 15px rgba(118,95,166,.10);
+    }
+
+    .option-size {
+      margin-top: 2px;
+      font-size: 1.28rem;
+      font-weight: 900;
+      letter-spacing: -.025em;
+    }
+
+    .option-note {
+      min-height: 3.75em;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: .78rem;
+      line-height: 1.38;
+    }
+
+    .shortfall {
+      color: var(--warn);
+      font-weight: 800;
+    }
+
+    .fit {
+      color: var(--good);
+      font-weight: 800;
+    }
+
+    details {
+      margin-top: 15px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--card);
+    }
+
+    summary {
+      padding: 13px 15px;
+      cursor: pointer;
+      font-size: .86rem;
+      font-weight: 850;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::after {
+      content: "+";
+      float: right;
+      color: var(--muted);
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    details[open] summary::after { content: "–"; }
+
+    .details-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      padding: 0 15px 15px;
+    }
+
+    .detail {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--soft);
+    }
+
+    .detail h3 {
+      margin: 0 0 5px;
+      font-size: .79rem;
+    }
+
+    .detail p,
+    .detail code {
+      margin: 0;
+      color: var(--muted);
+      font-size: .76rem;
+      line-height: 1.42;
+    }
+
+    .detail code {
+      display: block;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      padding: 10px 13px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--text);
+      background: white;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      color: white;
+      border-color: var(--text);
+      background: var(--text);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      z-index: 20;
+      transform: translate(-50%, 100px);
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: white;
+      background: var(--text);
+      box-shadow: 0 12px 28px rgba(0,0,0,.2);
+      font-size: .82rem;
+      transition: transform .2s ease;
+    }
+
+    .toast.show { transform: translate(-50%, 0); }
+
+    @media (max-width: 850px) {
+      .hero {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 590px) {
+      .shell {
+        width: min(100% - 16px, 1120px);
+        padding-top: 17px;
+      }
+
+      h1 { font-size: 2.55rem; }
+
+      .panel-head,
+      .panel-body {
+        padding-left: 15px;
+        padding-right: 15px;
+      }
+
+      .result-summary {
+        grid-template-columns: 1fr;
+      }
+
+      .options {
+        gap: 7px;
+      }
+
+      .option {
+        padding: 10px 8px 12px;
+        border-radius: 15px;
+      }
+
+      .option-tag {
+        min-height: 20px;
+        padding: 3px 6px;
+        font-size: .58rem;
+      }
+
+      .mini-stage { min-height: 128px; }
+
+      .mini-hoop { border-width: 5px; }
+
+      .option-size { font-size: 1.03rem; }
+
+      .option-note {
+        min-height: 5.4em;
+        font-size: .68rem;
+      }
+
+      .details-body,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field.full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Cross-stitch sizing tool</p>
+        <h1>Hoop Planner</h1>
+        <p class="subtitle">
+          Enter the finished design and the clear space wanted around it. The planner compares the
+          nearest standard hoop sizes and shows exactly how each one fits.
+        </p>
+      </div>
+
+      <div class="segmented" aria-label="Units">
+        <button id="unitIn" class="active" type="button">Inches</button>
+        <button id="unitCm" type="button">Centimeters</button>
+      </div>
+    </header>
+
+    <section class="layout">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Project</h2>
+          <p>Use finished dimensions or calculate them from the pattern.</p>
+        </div>
+
+        <div class="panel-body">
+          <div class="mode-tabs">
+            <button id="modeSize" class="active" type="button">Finished size</button>
+            <button id="modeStitches" type="button">Stitch count</button>
+          </div>
+
+          <div id="sizeFields" class="form-grid">
+            <div class="field">
+              <label for="width">Design width</label>
+              <div class="control">
+                <input id="width" type="number" min=".1" step=".1" value="6">
+                <span class="suffix unit-label">in</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="height">Design height</label>
+              <div class="control">
+                <input id="height" type="number" min=".1" step=".1" value="6">
+                <span class="suffix unit-label">in</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="stitchFields" class="form-grid hidden">
+            <div class="field">
+              <label for="stitchesWide">Stitches wide</label>
+              <div class="control">
+                <input id="stitchesWide" type="number" min="1" step="1" value="84">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="stitchesHigh">Stitches high</label>
+              <div class="control">
+                <input id="stitchesHigh" type="number" min="1" step="1" value="84">
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fabricCount">Fabric count</label>
+              <div class="control">
+                <select id="fabricCount">
+                  <option value="11">11 count</option>
+                  <option value="14" selected>14 count</option>
+                  <option value="16">16 count</option>
+                  <option value="18">18 count</option>
+                  <option value="20">20 count</option>
+                  <option value="22">22 count</option>
+                  <option value="25">25 count</option>
+                  <option value="28">28 count</option>
+                  <option value="32">32 count</option>
+                  <option value="36">36 count</option>
+                  <option value="40">40 count</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="over">Stitched over</label>
+              <div class="control">
+                <select id="over">
+                  <option value="1" selected>1 thread</option>
+                  <option value="2">2 threads</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <hr class="rule">
+
+          <div class="field">
+            <label for="margin">Clear space around the design</label>
+            <div class="control">
+              <input id="margin" type="number" min="0" step=".25" value="1">
+              <span class="suffix unit-label">in per side</span>
+            </div>
+            <p class="margin-note">
+              This is the only fit adjustment. Set it to 0 for the smallest geometrically possible hoop.
+            </p>
+          </div>
+
+          <div class="actions">
+            <button id="copy" class="btn primary" type="button">Copy result</button>
+            <button id="reset" class="btn" type="button">Reset</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Nearest hoop options</h2>
+          <p>The middle option is the smallest standard hoop that fully clears the requested area.</p>
+        </div>
+
+        <div class="panel-body">
+          <div class="result-summary">
+            <div class="summary-box primary">
+              <div class="summary-label">Recommended</div>
+              <div id="recommendation" class="summary-value">12 in hoop</div>
+              <div id="recommendationSub" class="summary-sub">Smallest standard size that fully fits.</div>
+            </div>
+
+            <div class="summary-box">
+              <div class="summary-label">Required diameter</div>
+              <div id="required" class="summary-value">11.3 in</div>
+              <div id="designReadout" class="summary-sub">6 × 6 in design + 1 in per side</div>
+            </div>
+          </div>
+
+          <div id="options" class="options"></div>
+
+          <details>
+            <summary>Calculation and Sheets formula</summary>
+            <div class="details-body">
+              <div class="detail">
+                <h3>Formula</h3>
+                <p>√((width + 2 × margin)² + (height + 2 × margin)²)</p>
+              </div>
+              <div class="detail">
+                <h3>Google Sheets</h3>
+                <code>=SQRT((A2+2*C2)^2+(B2+2*C2)^2)</code>
+              </div>
+              <div class="detail">
+                <h3>Fabric covered</h3>
+                <p id="fabricCovered">8 × 8 in</p>
+              </div>
+              <div class="detail">
+                <h3>Why the diagonal?</h3>
+                <p>A round hoop must clear the corners of the rectangular area, not merely its widest side.</p>
+              </div>
+            </div>
+          </details>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">Copied</div>
+
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+
+      const refs = {
+        unitIn: $("unitIn"),
+        unitCm: $("unitCm"),
+        modeSize: $("modeSize"),
+        modeStitches: $("modeStitches"),
+        sizeFields: $("sizeFields"),
+        stitchFields: $("stitchFields"),
+        width: $("width"),
+        height: $("height"),
+        stitchesWide: $("stitchesWide"),
+        stitchesHigh: $("stitchesHigh"),
+        fabricCount: $("fabricCount"),
+        over: $("over"),
+        margin: $("margin"),
+        recommendation: $("recommendation"),
+        recommendationSub: $("recommendationSub"),
+        required: $("required"),
+        designReadout: $("designReadout"),
+        options: $("options"),
+        fabricCovered: $("fabricCovered"),
+        copy: $("copy"),
+        reset: $("reset"),
+        toast: $("toast")
+      };
+
+      const state = { unit: "in", mode: "size" };
+
+      // Internal standard sizes. The user does not need to manage this list.
+      const standardHoopsInches = [3,4,5,6,7,8,9,10,11,12,14,16,18,20];
+
+      const round = (n, d = 1) => {
+        const f = 10 ** d;
+        return Math.round(n * f) / f;
+      };
+
+      const unitText = () => state.unit === "in" ? "in" : "cm";
+      const toDisplay = inches => state.unit === "in" ? inches : inches * 2.54;
+      const toInches = value => state.unit === "in" ? value : value / 2.54;
+
+      function format(inches, digits = 1) {
+        return `${round(toDisplay(inches), digits)} ${unitText()}`;
+      }
+
+      function dimensions() {
+        if (state.mode === "size") {
+          return {
+            width: Math.max(.1, toInches(Number(refs.width.value) || .1)),
+            height: Math.max(.1, toInches(Number(refs.height.value) || .1))
+          };
+        }
+
+        const count = Math.max(1, Number(refs.fabricCount.value) || 14);
+        const over = Math.max(1, Number(refs.over.value) || 1);
+        const effectiveCount = count / over;
+
+        return {
+          width: Math.max(1, Number(refs.stitchesWide.value) || 1) / effectiveCount,
+          height: Math.max(1, Number(refs.stitchesHigh.value) || 1) / effectiveCount
+        };
+      }
+
+      function nearestOptions(required) {
+        let upperIndex = standardHoopsInches.findIndex(size => size >= required);
+
+        if (upperIndex < 0) {
+          const last = standardHoopsInches.length - 1;
+          return [
+            standardHoopsInches[last - 1],
+            standardHoopsInches[last],
+            standardHoopsInches[last] + 2
+          ];
+        }
+
+        const best = standardHoopsInches[upperIndex];
+        const below = upperIndex > 0 ? standardHoopsInches[upperIndex - 1] : best;
+        const above = standardHoopsInches[upperIndex + 1] ?? best + 2;
+        return [below, best, above];
+      }
+
+      function optionDescription(size, required, position) {
+        const difference = size - required;
+
+        if (difference < 0) {
+          const short = Math.abs(difference);
+          const close = short <= Math.max(.5, required * .06);
+          return {
+            tag: close ? "Close but small" : "Too small",
+            className: "",
+            note: `<span class="shortfall">${format(short, 1)} short.</span> It will not contain the full requested area at once.`
+          };
+        }
+
+        if (position === 1) {
+          return {
+            tag: "Best fit",
+            className: "best",
+            note: `<span class="fit">${format(difference, 1)} spare.</span> Smallest standard size that fully clears the area.`
+          };
+        }
+
+        return {
+          tag: "More room",
+          className: "",
+          note: `<span class="fit">${format(difference, 1)} spare.</span> Easier access around the edges, but bulkier to hold.`
+        };
+      }
+
+      function visualScale(outerWidth, outerHeight, hoopSize) {
+        // The hoop is rendered at a fixed outer size. The rectangular area scales relative to its diameter.
+        return {
+          width: Math.max(8, Math.min(124, outerWidth / hoopSize * 82)),
+          height: Math.max(8, Math.min(124, outerHeight / hoopSize * 82))
+        };
+      }
+
+      function renderOption(size, required, outerWidth, outerHeight, position) {
+        const info = optionDescription(size, required, position);
+        const scale = visualScale(outerWidth, outerHeight, size);
+        const article = document.createElement("article");
+        article.className = `option ${info.className}`;
+
+        article.innerHTML = `
+          <span class="option-tag">${info.tag}</span>
+          <div class="mini-stage">
+            <div class="mini-canvas">
+              <div class="mini-hoop"></div>
+              <div class="mini-design" style="width:${scale.width}%;height:${scale.height}%"></div>
+            </div>
+          </div>
+          <div class="option-size">${format(size, state.unit === "in" ? 0 : 1)}</div>
+          <div class="option-note">${info.note}</div>
+        `;
+
+        refs.options.appendChild(article);
+      }
+
+      function update() {
+        const { width, height } = dimensions();
+        const margin = Math.max(0, toInches(Number(refs.margin.value) || 0));
+        const outerWidth = width + 2 * margin;
+        const outerHeight = height + 2 * margin;
+        const required = Math.sqrt(outerWidth ** 2 + outerHeight ** 2);
+        const [below, best, above] = nearestOptions(required);
+
+        refs.recommendation.textContent = `${format(best, state.unit === "in" ? 0 : 1)} hoop`;
+        refs.recommendationSub.textContent = best >= required
+          ? `${format(best - required, 1)} larger than the exact requirement.`
+          : `No built-in standard size fully fits; use a larger specialty frame.`;
+
+        refs.required.textContent = format(required, 1);
+        refs.designReadout.textContent =
+          `${round(toDisplay(width), 1)} × ${round(toDisplay(height), 1)} ${unitText()} design + ${round(toDisplay(margin), 1)} ${unitText()} per side`;
+
+        refs.fabricCovered.textContent =
+          `${round(toDisplay(outerWidth), 1)} × ${round(toDisplay(outerHeight), 1)} ${unitText()}`;
+
+        refs.options.innerHTML = "";
+        [below, best, above].forEach((size, index) => {
+          renderOption(size, required, outerWidth, outerHeight, index);
+        });
+
+        save();
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        refs.modeSize.classList.toggle("active", mode === "size");
+        refs.modeStitches.classList.toggle("active", mode === "stitches");
+        refs.sizeFields.classList.toggle("hidden", mode !== "size");
+        refs.stitchFields.classList.toggle("hidden", mode !== "stitches");
+        update();
+      }
+
+      function setUnit(unit) {
+        if (unit === state.unit) return;
+
+        const factor = state.unit === "in" && unit === "cm" ? 2.54 : 1 / 2.54;
+        refs.width.value = round((Number(refs.width.value) || 0) * factor, 2);
+        refs.height.value = round((Number(refs.height.value) || 0) * factor, 2);
+        refs.margin.value = round((Number(refs.margin.value) || 0) * factor, 2);
+
+        state.unit = unit;
+        refs.unitIn.classList.toggle("active", unit === "in");
+        refs.unitCm.classList.toggle("active", unit === "cm");
+        document.querySelectorAll(".unit-label").forEach(el => {
+          el.textContent = unit === "in"
+            ? (el === document.querySelectorAll(".unit-label")[2] ? "in per side" : "in")
+            : (el === document.querySelectorAll(".unit-label")[2] ? "cm per side" : "cm");
+        });
+        update();
+      }
+
+      function summaryText() {
+        const { width, height } = dimensions();
+        const margin = Math.max(0, toInches(Number(refs.margin.value) || 0));
+        const outerWidth = width + 2 * margin;
+        const outerHeight = height + 2 * margin;
+        const required = Math.sqrt(outerWidth ** 2 + outerHeight ** 2);
+        const [, best] = nearestOptions(required);
+
+        return [
+          "Cross-stitch hoop recommendation",
+          `Design: ${format(width, 1)} × ${format(height, 1)}`,
+          `Clear space: ${format(margin, 1)} per side`,
+          `Exact diameter required: ${format(required, 1)}`,
+          `Recommended standard hoop: ${format(best, state.unit === "in" ? 0 : 1)}`
+        ].join("\n");
+      }
+
+      function showToast(message) {
+        refs.toast.textContent = message;
+        refs.toast.classList.add("show");
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => refs.toast.classList.remove("show"), 1500);
+      }
+
+      async function copyResult() {
+        const text = summaryText();
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const box = document.createElement("textarea");
+          box.value = text;
+          document.body.appendChild(box);
+          box.select();
+          document.execCommand("copy");
+          box.remove();
+        }
+        showToast("Result copied");
+      }
+
+      function save() {
+        localStorage.setItem("hoopPlannerV2", JSON.stringify({
+          unit: state.unit,
+          mode: state.mode,
+          width: refs.width.value,
+          height: refs.height.value,
+          stitchesWide: refs.stitchesWide.value,
+          stitchesHigh: refs.stitchesHigh.value,
+          fabricCount: refs.fabricCount.value,
+          over: refs.over.value,
+          margin: refs.margin.value
+        }));
+      }
+
+      function load() {
+        try {
+          const data = JSON.parse(localStorage.getItem("hoopPlannerV2"));
+          if (!data) return;
+
+          state.unit = data.unit || "in";
+          state.mode = data.mode || "size";
+          ["width","height","stitchesWide","stitchesHigh","fabricCount","over","margin"].forEach(key => {
+            if (data[key] !== undefined) refs[key].value = data[key];
+          });
+        } catch {}
+      }
+
+      function reset() {
+        localStorage.removeItem("hoopPlannerV2");
+        state.unit = "in";
+        refs.width.value = 6;
+        refs.height.value = 6;
+        refs.stitchesWide.value = 84;
+        refs.stitchesHigh.value = 84;
+        refs.fabricCount.value = 14;
+        refs.over.value = 1;
+        refs.margin.value = 1;
+        refs.unitIn.classList.add("active");
+        refs.unitCm.classList.remove("active");
+        document.querySelectorAll(".unit-label").forEach((el, index) => {
+          el.textContent = index === 2 ? "in per side" : "in";
+        });
+        setMode("size");
+        showToast("Reset");
+      }
+
+      load();
+
+      refs.unitIn.classList.toggle("active", state.unit === "in");
+      refs.unitCm.classList.toggle("active", state.unit === "cm");
+      document.querySelectorAll(".unit-label").forEach((el, index) => {
+        el.textContent = state.unit === "in"
+          ? (index === 2 ? "in per side" : "in")
+          : (index === 2 ? "cm per side" : "cm");
+      });
+
+      refs.unitIn.addEventListener("click", () => setUnit("in"));
+      refs.unitCm.addEventListener("click", () => setUnit("cm"));
+      refs.modeSize.addEventListener("click", () => setMode("size"));
+      refs.modeStitches.addEventListener("click", () => setMode("stitches"));
+      refs.copy.addEventListener("click", copyResult);
+      refs.reset.addEventListener("click", reset);
+
+      [
+        refs.width, refs.height, refs.stitchesWide, refs.stitchesHigh,
+        refs.fabricCount, refs.over, refs.margin
+      ].forEach(el => {
+        el.addEventListener("input", update);
+        el.addEventListener("change", update);
+      });
+
+      setMode(state.mode);
+    })();
+  </script>
+</body>
+</html>
